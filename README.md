@@ -44,7 +44,7 @@ python chat_dos_servidores.py       # Parte 5
 
 > La API Key se lee del archivo `.env` (o de la variable de entorno `GEMINI_API_KEY`). El `.env` está en `.gitignore`, así que la clave nunca se sube al repositorio.
 
-Los chats muestran qué herramientas llamó el modelo en cada respuesta (`[herramienta] nombre(args)`), usando `response.automatic_function_calling_history`.
+Los chats muestran qué herramientas llamó el modelo en cada respuesta (`[herramienta] nombre(args)`), leyendo las llamadas a funciones que quedan guardadas en el historial del chat (`chat.get_history()`).
 
 Ambos chats lanzan los servidores MCP con `archivos_prueba/` como directorio de trabajo, así que los archivos que crea el agente quedan ahí y no se mezclan con el código.
 
@@ -117,7 +117,14 @@ Las instrucciones se escriben en lenguaje natural, sin nombrar herramientas.
 | 3 | Lectura | "Muéstrame qué archivos hay en la carpeta y lee el que acabamos de crear." | `listar_archivos` + `leer_archivo` | Encadena varias herramientas en un mismo turno | `capturas/p4_3_lectura.png` |
 | 4 | Contexto | "¿En qué carpeta estás y cuál es la ruta de ese archivo?" | `directorio_actual` + `obtener_ruta` | Usa el contexto acumulado y consulta el estado real del sistema | `capturas/p4_4_contexto.png` |
 
-**Resultados observados:** _(completar después de ejecutar: qué respondió el agente, si usó las herramientas esperadas, si hubo errores)_
+**Resultados observados** (ejecución con `gemini-3.1-flash-lite`):
+
+1. **Archivos:** el agente eligió por su cuenta `crear_archivo_txt` y creó `archivo_prueba.txt` con un texto de prueba.
+2. **Memoria:** sin que se repitiera el nombre, llamó a `agregar_contenido` sobre `archivo_prueba.txt`. Recordó el archivo gracias al historial del chat y usó la ruta absoluta que le había devuelto la herramienta en el turno anterior.
+3. **Lectura:** encadenó dos herramientas en un mismo turno (`listar_archivos` y `leer_archivo`) y mostró el contenido con las dos líneas. Quedó una línea en blanco entre ellas porque el modelo empezó el texto con `\n` y la herramienta ya agrega su propio salto de línea.
+4. **Contexto:** respondió con `directorio_actual` y `obtener_ruta`: carpeta `archivos_prueba/` y ruta absoluta del archivo.
+
+En una de las ejecuciones la API respondió `503 UNAVAILABLE` (alta demanda del modelo). El `try/except` del chat capturó el error, la conversación siguió funcionando y, al repetir la prueba, todo salió bien.
 
 ![Prueba 1](capturas/p4_1_archivos.png)
 ![Prueba 2](capturas/p4_2_memoria.png)
@@ -143,7 +150,12 @@ Las instrucciones se escriben en lenguaje natural, sin nombrar herramientas.
 
 La segunda instrucción es la prueba clave del reto: el agente tiene que usar herramientas de **los dos servidores** en un solo turno. Lee con el servidor de archivos, interpreta el texto para sacar columnas como Nombre, Edad y Ciudad, y escribe con el servidor de Excel. Para "a los archivos que acabas de crear" depende de la memoria del chat.
 
-**Resultados observados:** _(completar: nombres de los archivos creados, contenido de la tabla final, llamadas que hizo el agente)_
+**Resultados observados** (ejecución con `gemini-3.1-flash-lite`):
+
+- **Turno 1:** el agente llamó 3 veces a `crear_archivo_txt` y creó `persona1.txt`, `persona2.txt` y `persona3.txt` (Ana, 25, Madrid; Luis, 30, Barcelona; Carla, 28, Valencia). Por iniciativa propia, ofreció pasar los datos a Excel.
+- **Turno 2:** combinó los **dos servidores** en un solo turno. Primero 3 × `leer_archivo` (FileServer) y luego `crear_excel` con encabezados `Nombre, Edad, Ciudad` y hoja *Personas*, y `agregar_filas` con una fila por persona (ExcelServer). Recordó qué archivos había creado en el turno anterior sin que se le dijeran los nombres.
+- **Resultado:** `archivos_prueba/personas.xlsx` con la tabla completa. Las edades quedaron guardadas como números.
+- **Observación:** el modelo no usó `leer_excel` para verificar lo que escribió. Para una tarea más larga convendría pedírselo en las instrucciones del sistema.
 
 ![Archivos txt](capturas/p5_1_txt.png)
 ![Excel generado](capturas/p5_2_excel.png)

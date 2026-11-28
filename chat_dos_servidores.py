@@ -28,9 +28,10 @@ def cargar_env():
                     os.environ.setdefault(clave.strip(), valor.strip().strip('"'))
 
 
-def mostrar_herramientas_usadas(response):
-    """Muestra qué herramientas MCP llamó el modelo para responder (evidencia del tool calling)."""
-    for contenido in response.automatic_function_calling_history or []:
+def mostrar_herramientas_usadas(chat, desde: int):
+    """Muestra qué herramientas MCP llamó el modelo en el último turno (evidencia del tool calling).
+    Las llamadas quedan guardadas en el historial del chat a partir de la posición 'desde'."""
+    for contenido in chat.get_history()[desde:]:
         for parte in contenido.parts or []:
             if parte.function_call:
                 args = ", ".join(f"{k}={v!r}" for k, v in (parte.function_call.args or {}).items())
@@ -123,10 +124,11 @@ async def generate():
                 print("\n Pensando...\n")
 
                 try:
+                    inicio_turno = len(chat.get_history())
                     response = await chat.send_message(
                         pregunta
                     )
-                    mostrar_herramientas_usadas(response)
+                    mostrar_herramientas_usadas(chat, inicio_turno)
                     print()
                     print(response.text)
 

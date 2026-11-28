@@ -1,0 +1,3 @@
+Hola, este es un archivo de prueba creado por el asistente.
+
+Esta es una nueva línea agregada.
