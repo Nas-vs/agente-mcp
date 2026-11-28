@@ -1,8 +1,7 @@
 # Guía Práctica Agentes: MCP con API de Google AI Studio
 
-**Autor:** _(tu nombre)_
+**Autor:**  Nasly Vanesa Valencia, Juan David Arzayus, Diego Toro
 **Curso:** Inteligencia Artificial
-**Fecha:** _(fecha de entrega)_
 
 Agente conversacional construido con **Gemini** (Google AI Studio) y el protocolo **MCP (Model Context Protocol)**. El asistente usa *Tool Calling* para trabajar con archivos y directorios del sistema y, en el reto, con archivos de **Excel** a través de un segundo servidor MCP propio. Todo se pide en lenguaje natural: el usuario nunca le dice qué herramienta usar.
 
@@ -174,7 +173,3 @@ Cada servidor es un proceso distinto y tiene su propio directorio actual. Si el 
 - `leer_archivo` y `listar_archivos` no manejan errores: si el archivo no existe, la excepción sube al cliente. El servidor de Excel sí devuelve mensajes claros, y la diferencia muestra por qué conviene hacerlo.
 - Con `temperature=0.8` el modelo es más creativo, pero menos predecible al elegir herramientas. Una temperatura más baja suele dar llamadas más consistentes.
 - El modelo puede equivocarse al estructurar los datos, por ejemplo con columnas desordenadas si los `.txt` tienen formatos distintos. Pedirle que verifique con `leer_excel` ayuda a detectarlo.
-
-## 7. Conclusiones
-
-_(Redactar con tus propias palabras. Ideas: qué aprendiste del tool calling, qué tan bien combinó el agente los dos servidores, qué falló o te sorprendió en las pruebas y qué mejorarías.)_
