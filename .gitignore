@@ -1,0 +1,20 @@
+# Entorno virtual
+env_mcp/
+venv/
+.venv/
+
+# Python
+__pycache__/
+*.pyc
+
+# Claves y secretos
+.env
+
+# Archivos temporales de Excel/Office
+~$*
+
+# Sistema
+*:Zone.Identifier
+.DS_Store
+Thumbs.db
+.vscode/
